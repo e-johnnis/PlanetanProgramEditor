@@ -5,7 +5,7 @@
 #include<ctime>
 #include<unistd.h>
 
-#define DEFAULT_FILENAME "ppe-result.mkv"
+#define DEFAULT_FILENAME "ppe-result.webm"
 
 void showHelp();
 
@@ -92,7 +92,7 @@ int main(int argc, char** argv) {
         std::printf("  outputFileName : %s\n", config.outputFileName);
         std::printf("  audioFileName  : %s\n", config.audioFileName);
         std::printf("  video size     : %dx%d, %5.2ffps\n", config.width, config.height, config.fps);
-        std::printf("  bitrate        : %d\n", config.bitrate);
+        std::printf("  bitrate        : %dbps\n", config.bitrate);
         std::printf("\n");
     }
 
@@ -151,6 +151,7 @@ int main(int argc, char** argv) {
     }
     if(verbose) std::printf("\n");
 
+    if(verbose) std::printf("finalizing video...\n");
     graphics.release();
 
     return 0;
