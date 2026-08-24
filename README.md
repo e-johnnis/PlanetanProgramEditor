@@ -13,5 +13,5 @@ sudo apt install libopencv-dev
 git clone https://github.com/e-johnnis/PlanetanProgramEditor
 cd PlanetanProgramEditor
 make
-make install
+sudo make install
 ```
