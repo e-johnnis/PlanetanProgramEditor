@@ -45,8 +45,8 @@ namespace ppe {
     }
 
     int parseDateTime(const char* str, double* dateTime) {
-        int yr = 0, mon = 0, day = 0, hr = 0, min = 0, sec = 0;
-        int tzs = '+', tzh = 0, tzm = 0;
+        int yr = 0, mon = 0, day = 0, hr = 0, min = 0, sec = 0, tzh = 0, tzm = 0;
+        char tzs = '+';
         if(std::sscanf(
             str, "%d-%d-%d %d:%d:%d%*[ ]%c%2d%2d",
             &yr, &mon, &day, &hr, &min, &sec, &tzs, &tzh, &tzm

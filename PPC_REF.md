@@ -178,13 +178,17 @@ values configurable:
 
 #### Add Circle
 
-<code>_start_ _end_ add circle _tag_ _star_ _[initlevel=0]_</code>
+<code>_start_ _end_ add circle _tag_ _star_ _[radius=10]_ _[initlevel=0]_</code>
 
 - <code>string _tag_</code>
 
 - <code>starname _star_</code>
 
     center star of this circle
+
+- <code>int _radius_</code> (optional)
+
+    radius in pixel of this circle
 
 - <code>float _initlevel_</code> (optional)
 
