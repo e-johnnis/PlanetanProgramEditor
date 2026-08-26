@@ -16,7 +16,7 @@ build:
 debug:
 	mkdir -p debug
 	$(CXX) $(CFLAGS) -g -DDEBUG $(INCLUDES) -o debug/ppe-debug $(SRCS) $(LIBS)
-	./debug/ppe-debug -v -o ./debug/debug-result.mkv example.ppc
+	./debug/ppe-debug -v -f 15 -p 720 -b 3000000 -o ./debug/debug-result.webm example.ppc
 
 install:
 	mkdir -p $(RESOURCE_DIR)/planetan

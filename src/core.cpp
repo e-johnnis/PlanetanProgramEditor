@@ -1,7 +1,6 @@
 #include<ppe.hpp>
 #include<cstdio>
 #include<cstdlib>
-#include<time.h>
 
 #ifndef RESOURCE_DIR
 #define RESOURCE_DIR "/usr/share"
@@ -46,9 +45,15 @@ namespace ppe {
     }
 
     int parseDateTime(const char* str, double* dateTime) {
-        struct tm time19;
-        if(!strptime(str, "%Y-%m-%d %H:%M:%S %Z", &time19)) return 0;
-        *dateTime = difftime(mktime(&time19), TIME_EPOCH) / 86400.0;
+        int yr = 0, mon = 0, day = 0, hr = 0, min = 0, sec = 0;
+        int tzs = '+', tzh = 0, tzm = 0;
+        if(std::sscanf(
+            str, "%d-%d-%d %d:%d:%d%*[ ]%c%2d%2d",
+            &yr, &mon, &day, &hr, &min, &sec, &tzs, &tzh, &tzm
+        ) < 9) return 0;
+        if(mon < 3) { yr--; mon += 12; }
+        double mjd = (long)(365.25 * yr) + yr/400 - yr/100 + (int)(30.59 * (mon - 2)) + day - 678912 + (hr + (min + sec / 60.0) / 60.0) / 24.0;
+        *dateTime = mjd - TIME_EPOCH + ((tzs == '-') ? -1 : 1) * (tzh + tzm / 60) / 24.0;
         return 1;
     }
 
