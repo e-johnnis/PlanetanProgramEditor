@@ -142,7 +142,7 @@ int main(int argc, char** argv) {
         char tss = tspan % 60;
 
         std::printf(
-            "\rexporting: %02d:%02d:%02d.%03d / %02d:%02d:%02d.%03d (Elapsed: %02d:%02d:%02d)",
+            "\rexporting: %02d:%02d:%02d.%03d / %02d:%02d:%02d.%03d (elapsed: %02d:%02d:%02d)",
             hour, min, sec, msec,
             ehour, emin, esec, emsec,
             tsh, tsm, tss

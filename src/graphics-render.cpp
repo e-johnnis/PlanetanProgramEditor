@@ -93,8 +93,8 @@ namespace ppe {
             float phi = std::atan2(vxy[1], vxy[0]), theta = std::acos(vxy[2]);
             float tt = std::tan(theta * 0.5);
 
-            _stars[i].x = ph * std::cos(phi) * tt + hw;
-            _stars[i].y = ph * std::sin(phi) * tt + hh;
+            _stars[i].x = (int)(ph * std::cos(phi) * tt + hw);
+            _stars[i].y = (int)(ph * std::sin(phi) * tt + hh);
             for(int j = 0; j < 3; j++) _stars[i].levels[j] = _stars[i].color[j] * std::pow(10.0f, (4.0f - _stars[i].magnitude) / 3.0f) * _status.lvStars;
         }
     }
