@@ -3,10 +3,10 @@
 
 namespace ppe {
 
-    float radians(float a) { return M_PI * a / 180.0; }
-    float degrees(float a) { return 180.0 * a / M_PI; }
+    double radians(double a) { return M_PI * a / 180.0; }
+    double degrees(double a) { return 180.0 * a / M_PI; }
 
-    cv::Matx33f rotationX(float a) {
+    cv::Matx33f rotationX(double a) {
         return cv::Matx33f(
             1,              0,              0,
             0,              std::cos(a),    -std::sin(a),
@@ -14,7 +14,7 @@ namespace ppe {
         );
     }
 
-    cv::Matx33f rotationY(float a) {
+    cv::Matx33f rotationY(double a) {
         return cv::Matx33f(
             std::cos(a),    0,              std::sin(a),
             0,              1,              0,
@@ -22,7 +22,7 @@ namespace ppe {
         );
     }
 
-    cv::Matx33f rotationZ(float a) {
+    cv::Matx33f rotationZ(double a) {
         return cv::Matx33f(
             std::cos(a),    -std::sin(a),   0,
             std::sin(a),    std::cos(a),    0,

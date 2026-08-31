@@ -14,12 +14,12 @@
 
 namespace ppe {
 
-    float radians(float);
-    float degrees(float);
+    double radians(double);
+    double degrees(double);
 
-    cv::Matx33f rotationX(float);
-    cv::Matx33f rotationY(float);
-    cv::Matx33f rotationZ(float);
+    cv::Matx33f rotationX(double);
+    cv::Matx33f rotationY(double);
+    cv::Matx33f rotationZ(double);
 }
 
 #endif
