@@ -414,25 +414,25 @@ namespace ppe {
             star.ecl = eqj2ecl * veqj;
             
             switch(spType) {
-                case 'O':
+                case 'O':   // ultra blue, 33000K-
                     star.color = cv::Vec3f(0xFF/255.0, 0xB5/255.0, 0x92/255.0);
                     break;
-                case 'B':
+                case 'B':   // blue, 10000-33000K
                     star.color = cv::Vec3f(0xFF/255.0, 0xC0/255.0, 0xA2/255.0);
                     break;
-                case 'A':
+                case 'A':   // light blue, 7300-10000K
                     star.color = cv::Vec3f(0xFF/255.0, 0xE0/255.0, 0xD5/255.0);
                     break;
-                case 'G':
+                case 'G':   // yellow, 5300-6000K
                     star.color = cv::Vec3f(0xE3/255.0, 0xED/255.0, 0xFF/255.0);
                     break;
-                case 'K':
+                case 'K':   // orange, 3900-5300K
                     star.color = cv::Vec3f(0xB5/255.0, 0xDA/255.0, 0xFF/255.0);
                     break;
-                case 'M':
+                case 'M':   // red, 2300-3900K
                     star.color = cv::Vec3f(0x6C/255.0, 0xB5/255.0, 0xFF/255.0);
                     break;
-                default: // F
+                default: // F, white, 6000-7300K
                     star.color = cv::Vec3f(0xFF/255.0, 0xF5/255.0, 0xF9/255.0);
                     break;
             }
