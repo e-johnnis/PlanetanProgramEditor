@@ -192,6 +192,22 @@ namespace ppe {
             if(std::strlen(ctstr) && !parseChangeType(ctstr, &ctype)) return ERROR_UNKNOWN_ENUM;
             _events.push_back(new ChangeValueEvent<float>(start, end, &_status.lvStars, value, ctype));
         
+        }else if(!std::strcmp(ename, "planets")) {
+            char ctstr[16] { '\0' };
+            float value = 0;
+            int ctype = CHANGE_LINEAR;
+            if(!std::sscanf(arg, "%f %s", &value, ctstr)) return ERROR_INVALID_VALUE;
+            if(std::strlen(ctstr) && !parseChangeType(ctstr, &ctype)) return ERROR_UNKNOWN_ENUM;
+            _events.push_back(new ChangeValueEvent<float>(start, end, &_status.lvPlanets, value, ctype));
+        
+        }else if(!std::strcmp(ename, "sun")) {
+            char ctstr[16] { '\0' };
+            float value = 0;
+            int ctype = CHANGE_LINEAR;
+            if(!std::sscanf(arg, "%f %s", &value, ctstr)) return ERROR_INVALID_VALUE;
+            if(std::strlen(ctstr) && !parseChangeType(ctstr, &ctype)) return ERROR_UNKNOWN_ENUM;
+            _events.push_back(new ChangeValueEvent<float>(start, end, &_status.lvSun, value, ctype));
+        
         }else if(!std::strcmp(ename, "ground")) {
             char ctstr[16] { '\0' };
             float value = 0;

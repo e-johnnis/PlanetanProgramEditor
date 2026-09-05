@@ -32,6 +32,8 @@ namespace ppe {
 
         // rendering levels (0-1)
         float lvStars = 0;
+        float lvPlanets = 0;
+        float lvSun = 0;
         float lvGround = 1;
         cv::Vec3f lvGrow = { 0, 0, 0 };
         cv::Vec3f lvTwilight = { 0, 0, 0 };
@@ -59,11 +61,14 @@ namespace ppe {
         void _renderLayers(cv::Mat&);
         void __overlay(cv::Mat&, const cv::Mat&) const;
         cv::Matx33f __calcLoc(cv::Mat&, cv::Mat&, cv::Mat&) const;
-        void __calcStars(const cv::Matx33f&);
+        void __calcStars(const cv::Matx33f&, float, float, float);
+        cv::Vec3f __calcPlanets(const cv::Matx33f&, float, float, float);
         ConstLine* __findConst(const char*);
         int __findStarIdx(const char*);
 
         void __renderStars(cv::Mat&) const;
+        void __renderPlanets(cv::Mat&) const;
+        void __renderSun(cv::Mat&, const cv::Matx33f&, const cv::Vec3f&, float, float, float) const;
         void __renderConstLines(cv::Mat&) const;
         void __renderGrids(cv::Mat&, const cv::Mat&, const cv::Mat&, const cv::Mat&) const;
         void __renderFigures(cv::Mat&) const;
@@ -82,6 +87,8 @@ namespace ppe {
 
         std::vector<Star> _stars;
         std::vector<ConstLine> _constLines;
+
+        std::vector<Planet> _planets = { mercury, venus, mars, jupiter, saturn, uranus, neptune };
     };
 }
 

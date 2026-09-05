@@ -4,11 +4,23 @@ namespace ppe {
 
     // img: BGR float
     void Graphics::_renderLayers(cv::Mat& img) {
+        float ph = 0.5 * std::min(_config.height, _config.width) / std::tan(0.25 * _status.fov);
+        float hw = 0.5 * (_config.width-1), hh = 0.5 * (_config.height-1);
+
         cv::Mat az, eq, ecl;
         cv::Matx33f rot = __calcLoc(az, eq, ecl);
-        __calcStars(rot);
+        __calcStars(rot, ph, hw, hh);
+        cv::Vec3f emb = __calcPlanets(rot, ph, hw, hh);
 
-        __renderStars(img);
+        cv::Mat mcpy = img.clone();
+        img.release();
+        __renderStars(mcpy);
+        __renderPlanets(mcpy);
+        __renderSun(mcpy, rot, emb, ph, hw, hh);
+        cv::filter2D(mcpy, img, -1, _diffractionKernel);
+        mcpy.release();
+        for(int i = 0; i < _planets.size(); i++) cv::putText(img, _planets[i].name, cv::Point(_planets[i].x, _planets[i].y), cv::FONT_HERSHEY_SIMPLEX, 0.5, cv::Scalar(_planets[i].color[0], _planets[i].color[1], _planets[i].color[2]));
+
         __renderConstLines(img);
         __renderGrids(img, az, eq, ecl);
         __renderFigures(img);
@@ -83,10 +95,7 @@ namespace ppe {
         return xy2ecl.inv();
     }
 
-    void Graphics::__calcStars(const cv::Matx33f& ecl2xy) {
-        float ph = 0.5 * std::min(_config.height, _config.width) / std::tan(0.25 * _status.fov);
-        float hw = 0.5 * (_config.width-1), hh = 0.5 * (_config.height-1);
-
+    void Graphics::__calcStars(const cv::Matx33f& ecl2xy, float ph, float hw, float hh) {
         #pragma omp parallel for
         for(int i = 0; i < _stars.size(); i++) {
             cv::Vec3f vxy = ecl2xy * _stars[i].ecl;
@@ -97,6 +106,32 @@ namespace ppe {
             _stars[i].y = (int)(ph * std::sin(phi) * tt + hh);
             for(int j = 0; j < 3; j++) _stars[i].levels[j] = _stars[i].color[j] * std::pow(10.0f, (4.0f - _stars[i].magnitude) / 3.0f) * _status.lvStars;
         }
+    }
+
+    cv::Vec3f Graphics::__calcPlanets(const cv::Matx33f& ecl2xy, float ph, float hw, float hh) {
+        double cy = _status.simTime / 36525.0;
+        cv::Vec3f ve = getPlanetEcl(emBary, cy);
+
+        #pragma omp parallel for
+        for(int i = 0; i < _planets.size(); i++) {
+            cv::Vec3f vp = getPlanetEcl(_planets[i], cy);
+            cv::Vec3f vd = vp - ve;
+            cv::Vec3f vxy = ecl2xy * vd;
+            float dp = std::sqrt(vp.dot(vp));
+            float dd = std::sqrt(vd.dot(vd));
+            float dxy = std::sqrt(vxy.dot(vxy));
+            float phase = std::acos(vp.dot(vd) / (dp * dd));
+            float magnitude = _planets[i].absMagnitude + 5.0 * std::log10(dp * dd) - 2.5 * std::log10(diffuseSphere(phase));
+
+            float phi = std::atan2(vxy[1], vxy[0]), theta = std::acos(vxy[2] / dd);
+            float tt = std::tan(theta * 0.5);
+
+            _planets[i].x = (int)(ph * std::cos(phi) * tt + hw);
+            _planets[i].y = (int)(ph * std::sin(phi) * tt + hh);
+            for(int j = 0; j < 3; j++) _planets[i].levels[j] = _planets[i].color[j] * std::pow(10.0f, (4.0f - magnitude) / 3.0f) * _status.lvPlanets;
+        }
+
+        return ve;
     }
 
     ConstLine* Graphics::__findConst(const char* name){
@@ -119,19 +154,47 @@ namespace ppe {
     void Graphics::__renderStars(cv::Mat& img) const {
         if(_status.lvStars <= 0) return;
 
-        cv::Mat mcpy = img.clone();
-        cv::Vec3f* pmcpy = reinterpret_cast<cv::Vec3f*>(mcpy.data);
+        cv::Vec3f* pimg = reinterpret_cast<cv::Vec3f*>(img.data);
 
         for(int i = 0; i < _stars.size(); i++) {
             int x = _stars[i].x, y = _stars[i].y;
             if((x >= 0) && (x < _config.width) && (y >= 0) && (y < _config.height)) {
                 int ipx = x + y * _config.width;
-                for(int j = 0; j < 3; j++) pmcpy[ipx][j] += _stars[i].levels[j];
+                for(int j = 0; j < 3; j++) pimg[ipx][j] += _stars[i].levels[j];
             }
         }
+    }
 
-        img.release();
-        cv::filter2D(mcpy, img, -1, _diffractionKernel);
+    // img: BGR float
+    void Graphics::__renderPlanets(cv::Mat& img) const {
+        if(_status.lvPlanets <= 0) return;
+
+        cv::Vec3f* pimg = reinterpret_cast<cv::Vec3f*>(img.data);
+
+        for(int i = 0; i < _planets.size(); i++) {
+            int x = _planets[i].x, y = _planets[i].y;
+            if((x >= 0) && (x < _config.width) && (y >= 0) && (y < _config.height)) {
+                int ipx = x + y * _config.width;
+                for(int j = 0; j < 3; j++) pimg[ipx][j] += _planets[i].levels[j];
+            }
+        }
+    }
+
+    // img: BGR float
+    void Graphics::__renderSun(cv::Mat& img, const cv::Matx33f& ecl2xy, const cv::Vec3f& emBary, float ph, float hw, float hh) const {
+        if(_status.lvSun <= 0) return;
+
+        int rs = (int)(std::tan(0.00436332313) * ph);
+        cv::Vec3f vxy = ecl2xy * (-emBary);
+        float dist = std::sqrt(vxy.dot(vxy));
+
+        float phi = std::atan2(vxy[1], vxy[0]), theta = std::acos(vxy[2] / dist);
+        float tt = std::tan(theta * 0.5);
+
+        cv::Point ctr((int)(ph * std::cos(phi) * tt + hw), (int)(ph * std::sin(phi) * tt + hh));
+
+        cv::circle(img, ctr, rs, cv::Scalar(0.5, 0.5, 1.0, _status.lvSun), -1);
+        cv::putText(img, "Sun", ctr, cv::FONT_HERSHEY_SIMPLEX, 0.5, cv::Scalar(0.5, 0.5, 1.0));
     }
 
     // img: BGR float
