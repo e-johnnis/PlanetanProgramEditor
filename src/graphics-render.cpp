@@ -50,7 +50,7 @@ namespace ppe {
         cv::Vec2f* pecl = reinterpret_cast<cv::Vec2f*>(ecl.data);
 
         cv::Matx33f xy2az = rotationZ(-_status.azimuth) * rotationX(_status.elevation - 0.5 * M_PI);
-        cv::Matx33f az2eq = rotationZ(-_status.longitude + _status.simTime * ROT_SIDEREAL) * rotationX(_status.latitude - 0.5 * M_PI);
+        cv::Matx33f az2eq = rotationZ(-_status.longitude + _status.simTime * ROT_SIDEREAL + M_PI) * rotationX(_status.latitude - 0.5 * M_PI);
         cv::Matx33f eq2ecl = rotationZ(-ROT_PRECESSION * _status.simTime) * rotationX(-TILT_EARTH);
         cv::Matx33f xy2ecl = eq2ecl * az2eq * xy2az;
 
