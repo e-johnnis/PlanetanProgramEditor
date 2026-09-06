@@ -9,8 +9,8 @@
 
 #define PPE_CHAR_MAX 128
 
-// mjd of 2000-01-01 12:00:00 +0000
-#define TIME_EPOCH 51544.5
+// mjd of J2000.0 (2000-01-01 11:58:55.816 UTC)
+#define TIME_EPOCH 51544.49925712963
 
 namespace ppe {
 

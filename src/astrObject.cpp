@@ -16,7 +16,7 @@ namespace ppe {
         double peri = planet.initElem.peri  + planet.deltaElem.peri * cy;
         double node = planet.initElem.node  + planet.deltaElem.node * cy;
 
-        double arg = peri - node;   // argument of perihelion
+        double arg = peri - node;   // argument of perihelion [rad]
         double ft = planet.addElem.f * cy;
 
         // mean anomaly
@@ -27,8 +27,8 @@ namespace ppe {
         for(int i = 1; i <= 10; i++) ee += 2.0 * std::cyl_bessel_j(i, i * e) * std::sin(i * m) / i;
 
         // get position
-        cv::Vec3f pp(a * (std::cos(ee) - e), a * std::sqrt(1.0 - e * e ) * std::sin(ee), 0.0);
-        return rotationZ(-node) * rotationX(-incl) * rotationZ(-arg) * pp;
+        cv::Vec3f pp(a * (std::cos(ee) - e), a * std::sqrt(1.0 - e * e) * std::sin(ee), 0.0);
+        return rotationZ(arg) * rotationX(-incl) * rotationZ(node) * pp;
     }
 
 }

@@ -53,7 +53,7 @@ namespace ppe {
         ) < 9) return 0;
         if(mon < 3) { yr--; mon += 12; }
         double mjd = (long)(365.25 * yr) + yr/400 - yr/100 + (int)(30.59 * (mon - 2)) + day - 678912 + (hr + (min + sec / 60.0) / 60.0) / 24.0;
-        *dateTime = mjd - TIME_EPOCH + ((tzs == '-') ? -1 : 1) * (tzh + tzm / 60) / 24.0;
+        *dateTime = mjd - TIME_EPOCH + ((tzs == '-') ? 1 : -1) * (tzh + tzm / 60) / 24.0;
         return 1;
     }
 

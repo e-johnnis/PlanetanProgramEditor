@@ -62,7 +62,7 @@ namespace ppe {
         cv::Vec2f* pecl = reinterpret_cast<cv::Vec2f*>(ecl.data);
 
         cv::Matx33f xy2az = rotationZ(-_status.azimuth) * rotationX(_status.elevation - 0.5 * M_PI);
-        cv::Matx33f az2eq = rotationZ(-_status.longitude + _status.simTime * ROT_SIDEREAL + M_PI) * rotationX(_status.latitude - 0.5 * M_PI);
+        cv::Matx33f az2eq = rotationZ(_status.longitude + _status.simTime * ROT_SIDEREAL + M_PI + 0.0875053897872) * rotationX(_status.latitude - 0.5 * M_PI);
         cv::Matx33f eq2ecl = rotationZ(-ROT_PRECESSION * _status.simTime) * rotationX(-TILT_EARTH);
         cv::Matx33f xy2ecl = eq2ecl * az2eq * xy2az;
 
@@ -84,11 +84,11 @@ namespace ppe {
             paz[i][1] = std::asin(vaz[2]);
 
             cv::Vec3f veq = az2eq * vaz;
-            peq[i][0] = std::atan2(veq[1], veq[0]);
+            peq[i][0] = -std::atan2(veq[0], veq[1]);
             peq[i][1] = std::asin(veq[2]);
 
             cv::Vec3f vecl = eq2ecl * veq;
-            pecl[i][0] = std::atan2(vecl[1], vecl[0]);
+            pecl[i][0] = -std::atan2(vecl[0], vecl[1]);
             pecl[i][1] = std::asin(vecl[2]);
         }
 
