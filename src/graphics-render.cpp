@@ -16,9 +16,9 @@ namespace ppe {
         img.release();
         __renderStars(mcpy);
         __renderPlanets(mcpy);
-        __renderSun(mcpy, rot, emb, ph, hw, hh);
         cv::filter2D(mcpy, img, -1, _diffractionKernel);
         mcpy.release();
+        __renderSun(img, rot, emb, ph, hw, hh);
         for(int i = 0; i < _planets.size(); i++) cv::putText(img, _planets[i].name, cv::Point(_planets[i].x, _planets[i].y), cv::FONT_HERSHEY_SIMPLEX, 0.5, cv::Scalar(_planets[i].color[0], _planets[i].color[1], _planets[i].color[2]));
 
         __renderConstLines(img);

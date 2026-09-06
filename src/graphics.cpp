@@ -144,6 +144,11 @@ namespace ppe {
             if(!parseDateTime(arg, &value)) return ERROR_INVALID_VALUE;
             _events.push_back(new ChangeValueEvent<double>(start, end, &_status.simTime, value, CHANGE_LINEAR));
         
+        }else if(!std::strcmp(ename, "annual")) {
+            double value = 0;
+            if(!parseDateTime(arg, &value)) return ERROR_INVALID_VALUE;
+            _events.push_back(new ChangeAnnualEvent<double>(start, end, &_status.simTime, value, CHANGE_LINEAR));
+        
         }else if(!std::strcmp(ename, "latitude")) {
             char ctstr[16] { '\0' };
             float value = 0;

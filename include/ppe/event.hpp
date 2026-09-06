@@ -29,6 +29,19 @@ namespace ppe {
     };
 
     template <typename T>
+    class ChangeAnnualEvent : public Event {
+    public:
+        ChangeAnnualEvent(double, double, T*, T, int);
+        ~ChangeAnnualEvent() override {};
+        int call(double) override;
+    protected:
+        T* _target = nullptr;
+        T _value = 0;
+        T _initValue = -1;
+        int _changeType = CHANGE_LINEAR;
+    };
+
+    template <typename T>
     ChangeValueEvent<T>::ChangeValueEvent(
         double start, double end,
         T* target, T value,
@@ -55,6 +68,34 @@ namespace ppe {
         }
     }
 
+    template <typename T>
+    ChangeAnnualEvent<T>::ChangeAnnualEvent(
+        double start, double end,
+        T* target, T value,
+        int changeType
+    ) : Event(start, end) {
+        _target = target;
+        _value = value;
+        _changeType = changeType;
+    }
+
+    template <typename T>
+    int ChangeAnnualEvent<T>::call(double frameTime) {
+        if(frameTime < _startTime) return 0;
+        else if(frameTime >= _endTime) {
+            *_target = _value;
+            return 1;
+        }else if(_initValue >= 0) {
+            T vn, vf;
+            vf = std::modf(_value, &vn);
+            T level = (T)getLevel((frameTime - _startTime) / (_endTime - _startTime), _changeType);
+            *_target = std::floor(level * vn + (1.0 - level) * _initValue) + vf;
+            return 0;
+        }else {
+            _initValue = *_target;
+            return 0;
+        }
+    }
 }
 
 #endif
