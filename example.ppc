@@ -1,16 +1,17 @@
 # video endtime must be configured
-00:00:00    00:00:05    video
+00:00:00    00:00:20    video
 
 # initial configures
-00:00:00    00:00:00    time            2000-01-01 12:00:00 +0900
+00:00:00    00:00:00    time            2026-01-01 12:00:00 +0900
 00:00:00    00:00:00    latitude        35      # degrees, positive for north
 00:00:00    00:00:00    longitude       135     # degrees, positive for east
 00:00:00    00:00:00    azimuth         0       # degrees, south = 0, CW
 00:00:00    00:00:00    elevation       40      # degrees
-00:00:00    00:00:00    fov             120     # degrees
-00:00:00    00:00:00    stars           1
-00:00:00    00:00:00    planets         1
+00:00:00    00:00:00    fov             90      # degrees
+00:00:00    00:00:00    stars           0.5
+00:00:00    00:00:00    planets         0.5
 00:00:00    00:00:00    sun             0.5
+00:00:00    00:00:00    planetLabels    1
 00:00:00    00:00:00    ground          1
 00:00:00    00:00:00    azGrid          0.5
 00:00:00    00:00:00    eqGrid          0.5
@@ -21,8 +22,8 @@
 00:00:00    00:00:00    constLine       all 0.8
 
 # start program
-00:00:00    00:00:04    time            2000-01-01 12:20:00 +0900
+00:00:00    00:00:20    annual          2027-01-01 12:00:00 +0900
 
-00:00:00    00:00:02    add             line av-bl AlpVir BetLeo 0.5
-00:00:02    00:00:03    add             circle cl-bl BetLeo 10 0.5
-00:00:03    00:00:04    intensity       av-bl 0
+#00:00:00    00:00:02    add             line av-bl AlpVir BetLeo 0.5
+#00:00:02    00:00:03    add             circle cl-bl BetLeo 10 0.5
+#00:00:03    00:00:04    intensity       av-bl 0

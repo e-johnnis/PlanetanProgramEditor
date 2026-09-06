@@ -18,12 +18,13 @@ namespace ppe {
         __renderPlanets(mcpy);
         cv::filter2D(mcpy, img, -1, _diffractionKernel);
         mcpy.release();
-        __renderSun(img, rot, emb, ph, hw, hh);
-        for(int i = 0; i < _planets.size(); i++) cv::putText(img, _planets[i].name, cv::Point(_planets[i].x, _planets[i].y), cv::FONT_HERSHEY_SIMPLEX, 0.5, cv::Scalar(_planets[i].color[0], _planets[i].color[1], _planets[i].color[2]));
 
         __renderConstLines(img);
         __renderGrids(img, az, eq, ecl);
         __renderFigures(img);
+
+        __renderSun(img, rot, emb, ph, hw, hh);
+        __renderPlanetLabels(img);
         __renderSky(img, az);
 
         az.release();
@@ -62,7 +63,7 @@ namespace ppe {
         cv::Vec2f* pecl = reinterpret_cast<cv::Vec2f*>(ecl.data);
 
         cv::Matx33f xy2az = rotationZ(-_status.azimuth) * rotationX(_status.elevation - 0.5 * M_PI);
-        cv::Matx33f az2eq = rotationZ(_status.longitude + _status.simTime * ROT_SIDEREAL + M_PI + 0.0875053897872) * rotationX(_status.latitude - 0.5 * M_PI);
+        cv::Matx33f az2eq = rotationZ(_status.longitude + _status.simTime * ROT_SIDEREAL + M_PI + 0.196887127021) * rotationX(_status.latitude - 0.5 * M_PI);
         cv::Matx33f eq2ecl = rotationZ(-ROT_PRECESSION * _status.simTime) * rotationX(-TILT_EARTH);
         cv::Matx33f xy2ecl = eq2ecl * az2eq * xy2az;
 
@@ -180,6 +181,19 @@ namespace ppe {
         }
     }
 
+    // img BGR float
+    void Graphics::__renderPlanetLabels(cv::Mat& img) const {
+        if(_status.lvPlanetLabels > 0) {
+            for(int i = 0; i < _planets.size(); i++) {
+                cv::putText(
+                    img, _planets[i].name,
+                    cv::Point(_planets[i].x + PPE_LABEL_OFFSET, _planets[i].y - PPE_LABEL_OFFSET), cv::FONT_HERSHEY_SIMPLEX, 0.5,
+                    cv::Scalar(_planets[i].color[0], _planets[i].color[1], _planets[i].color[2], _status.lvPlanetLabels * _status.lvPlanets)
+                );
+            }
+        }
+    }
+
     // img: BGR float
     void Graphics::__renderSun(cv::Mat& img, const cv::Matx33f& ecl2xy, const cv::Vec3f& emBary, float ph, float hw, float hh) const {
         if(_status.lvSun <= 0) return;
@@ -194,7 +208,10 @@ namespace ppe {
         cv::Point ctr((int)(ph * std::cos(phi) * tt + hw), (int)(ph * std::sin(phi) * tt + hh));
 
         cv::circle(img, ctr, rs, cv::Scalar(0.5, 0.5, 1.0, _status.lvSun), -1);
-        cv::putText(img, "Sun", ctr, cv::FONT_HERSHEY_SIMPLEX, 0.5, cv::Scalar(0.5, 0.5, 1.0));
+
+        if(_status.lvPlanetLabels > 0) {
+            cv::putText(img, "Sun", ctr + cv::Point(PPE_LABEL_OFFSET, -PPE_LABEL_OFFSET), cv::FONT_HERSHEY_SIMPLEX, 0.5, cv::Scalar(0.5, 0.5, 1.0, _status.lvSun * _status.lvPlanetLabels));
+        }
     }
 
     // img: BGR float
@@ -240,11 +257,11 @@ namespace ppe {
 
         #pragma omp parallel for
         for(int i = 0; i < _imagePixels; i++) {
-            int iaz = (int)std::round(10.0f * degrees(paz[i][0])) % 150;
-            int iel = (int)std::round(10.0f * degrees(paz[i][1])) % 150;
-            int ira = (int)std::round(10.0f * degrees(peq[i][0])) % 150;
-            int idec = (int)std::round(10.0f * degrees(peq[i][1])) % 150;
-            int ilam = (int)std::round(10.0f * degrees(pecl[i][1]));
+            int iaz = (int)(0.5 + 10.0 * degrees(paz[i][0])) % 150;
+            int iel = (int)(0.5 + 10.0 * degrees(paz[i][1])) % 150;
+            int ira = (int)(0.5 + 10.0 * degrees(peq[i][0])) % 150;
+            int idec = (int)(0.5 + 10.0 * degrees(peq[i][1])) % 150;
+            int ilam = (int)(0.5 + 10.0 * degrees(pecl[i][1]));
 
             for(int j = 0; j < 3; j++) {
                 if(!iaz || !iel) {

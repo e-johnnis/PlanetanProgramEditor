@@ -13,6 +13,7 @@ namespace ppe {
     protected:
         double _startTime = 0;
         double _endTime = 0;
+        int _began = 0;
     };
 
     template <typename T>
@@ -24,7 +25,7 @@ namespace ppe {
     protected:
         T* _target = nullptr;
         T _value = 0;
-        T _initValue = -1;
+        T _initValue = 0;
         int _changeType = CHANGE_LINEAR;
     };
 
@@ -37,7 +38,7 @@ namespace ppe {
     protected:
         T* _target = nullptr;
         T _value = 0;
-        T _initValue = -1;
+        T _initValue = 0;
         int _changeType = CHANGE_LINEAR;
     };
 
@@ -58,12 +59,13 @@ namespace ppe {
         else if(frameTime >= _endTime) {
             *_target = _value;
             return 1;
-        }else if(_initValue >= 0) {
+        }else if(_began) {
             T level = (T)getLevel((frameTime - _startTime) / (_endTime - _startTime), _changeType);
             *_target = level * _value + (1.0 - level) * _initValue;
             return 0;
         }else {
             _initValue = *_target;
+            _began = 1;
             return 0;
         }
     }
@@ -85,7 +87,7 @@ namespace ppe {
         else if(frameTime >= _endTime) {
             *_target = _value;
             return 1;
-        }else if(_initValue >= 0) {
+        }else if(_began) {
             T vn, vf;
             vf = std::modf(_value, &vn);
             T level = (T)getLevel((frameTime - _startTime) / (_endTime - _startTime), _changeType);
@@ -93,6 +95,7 @@ namespace ppe {
             return 0;
         }else {
             _initValue = *_target;
+            _began = 1;
             return 0;
         }
     }
