@@ -74,6 +74,18 @@ this event **must** exist in any ppc file
 
 change simulation time
 
+### Annual Motion
+
+<code>_start_ _end_ annual _date_ _time_ _tz_</code>
+
+- <code>date _date_ </code>
+
+- <code>time _time_</code>
+
+- <code>timezone _tz_</code>
+
+Change simulation date
+
 ### Change Value
 
 <code>_start_ _end_ &lt;value&gt; _level_ _[type=linear]_</code>
@@ -113,6 +125,18 @@ values configurable:
 - `stars`
 
     intensity of stars (0-1)
+
+- `planets`
+
+    intensity of planets (0-1)
+
+- `sun`
+
+    intensity of the sun (0-1)
+
+- `planetLabels`
+
+    intensity of planet name labels (0-1)
 
 - `ground`
 
