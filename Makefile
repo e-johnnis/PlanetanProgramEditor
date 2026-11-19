@@ -1,6 +1,6 @@
 CXX:=g++
-INSTALL_DIR:=/usr/bin
-RESOURCE_DIR:=/usr/share
+INSTALL_DIR:=/usr/local/bin
+RESOURCE_DIR:=/usr/local/share
 
 CFLAGS=-std=c++17 -fopenmp
 INCLUDES=-I./include -I/usr/include -I/usr/include/opencv4 -I/include
