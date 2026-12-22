@@ -34,7 +34,8 @@ namespace ppe {
     void getResourcePath(char*, const char*);
     const char* errorString(int);
     int parseTime(const char*, double*);
-    int parseDateTime(const char*, double*);
+    int parseDateTime(const char*, double*, float*);
+    void dateTimeToString(double, double, char*);
     int parseChangeType(const char*, int*);
     double getLevel(double, int);
 }

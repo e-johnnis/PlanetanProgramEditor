@@ -6,7 +6,9 @@
 #include<vector>
 
 #define PPE_DIFFRACTION_SIZE 25
-#define PPE_LABEL_OFFSET 8
+
+#define PPE_LABEL_SIZE      0.7
+#define PPE_LABEL_OFFSET    10
 
 namespace ppe {
 
@@ -25,6 +27,7 @@ namespace ppe {
 
         // observation
         double simTime = 0;         // days from J2000.0
+        float timezone = 0;
         float latitude = 0;         // rad
         float longitude = 0;        // rad
         float elevation = 0;        // rad
@@ -43,6 +46,7 @@ namespace ppe {
         float lvAzGrid = 0;
         float lvEqGrid = 0;
         float lvEcliptic = 0;
+        float lvTimeLabel = 0;
     };
 
     class Graphics {
@@ -62,6 +66,7 @@ namespace ppe {
     private:
         void _renderLayers(cv::Mat&);
         void __overlay(cv::Mat&, const cv::Mat&) const;
+        void __overlay(cv::Mat&, const cv::Mat&, float) const;
         cv::Matx33f __calcLoc(cv::Mat&, cv::Mat&, cv::Mat&) const;
         void __calcStars(const cv::Matx33f&, float, float, float);
         cv::Vec3f __calcPlanets(const cv::Matx33f&, float, float, float);
@@ -71,7 +76,7 @@ namespace ppe {
         void __renderStars(cv::Mat&) const;
         void __renderPlanets(cv::Mat&) const;
         void __renderSun(cv::Mat&, const cv::Matx33f&, const cv::Vec3f&, float, float, float) const;
-        void __renderPlanetLabels(cv::Mat&) const;
+        void __renderLabels(cv::Mat&) const;
         void __renderConstLines(cv::Mat&) const;
         void __renderGrids(cv::Mat&, const cv::Mat&, const cv::Mat&, const cv::Mat&) const;
         void __renderFigures(cv::Mat&) const;

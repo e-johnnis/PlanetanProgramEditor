@@ -141,13 +141,17 @@ namespace ppe {
             endTime = end;
         }else if(!std::strcmp(ename, "time")) {
             double value = 0;
-            if(!parseDateTime(arg, &value)) return ERROR_INVALID_VALUE;
+            float timezone = 0;
+            if(!parseDateTime(arg, &value, &timezone)) return ERROR_INVALID_VALUE;
             _events.push_back(new ChangeValueEvent<double>(start, end, &_status.simTime, value, CHANGE_LINEAR));
+            _events.push_back(new ChangeValueEvent<float>(start, end, &_status.timezone, timezone, CHANGE_LINEAR));
         
         }else if(!std::strcmp(ename, "annual")) {
             double value = 0;
-            if(!parseDateTime(arg, &value)) return ERROR_INVALID_VALUE;
+            float timezone = 0;
+            if(!parseDateTime(arg, &value, &timezone)) return ERROR_INVALID_VALUE;
             _events.push_back(new ChangeAnnualEvent<double>(start, end, &_status.simTime, value, CHANGE_LINEAR));
+            _events.push_back(new ChangeValueEvent<float>(start, end, &_status.timezone, timezone, CHANGE_LINEAR));
         
         }else if(!std::strcmp(ename, "latitude")) {
             char ctstr[16] { '\0' };
@@ -324,6 +328,14 @@ namespace ppe {
             if(!std::sscanf(arg, "%f %s", &value, ctstr)) return ERROR_INVALID_VALUE;
             if(std::strlen(ctstr) && !parseChangeType(ctstr, &ctype)) return ERROR_UNKNOWN_ENUM;
             _events.push_back(new ChangeValueEvent<float>(start, end, &_status.lvEcliptic, value, ctype));
+        
+        }else if(!std::strcmp(ename, "timeLabel")) {
+            char ctstr[16] { '\0' };
+            float value = 0;
+            int ctype = CHANGE_LINEAR;
+            if(!std::sscanf(arg, "%f %s", &value, ctstr)) return ERROR_INVALID_VALUE;
+            if(std::strlen(ctstr) && !parseChangeType(ctstr, &ctype)) return ERROR_UNKNOWN_ENUM;
+            _events.push_back(new ChangeValueEvent<float>(start, end, &_status.lvTimeLabel, value, ctype));
         
         }else if(!std::strcmp(ename, "constLine")) {
             char name[16] { '\0' };

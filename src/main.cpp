@@ -158,7 +158,7 @@ int main(int argc, char** argv) {
 }
 
 void showHelp() {
-    std::printf("useage: ppe [options] input_file.ppc\n");
+    std::printf("usage: ppe [options] input_file.ppc\n");
     std::printf("\n");
     std::printf("*** options ***\n");
     std::printf("-o [string] : set output file name (default=%s)\n", DEFAULT_FILENAME);

@@ -91,7 +91,7 @@ namespace ppe {
             T vn, vf;
             vf = std::modf(_value, &vn);
             T level = (T)getLevel((frameTime - _startTime) / (_endTime - _startTime), _changeType);
-            *_target = std::floor(level * vn + (1.0 - level) * _initValue) + vf;
+            *_target = std::round(level * vn + (1.0 - level) * _initValue) + vf;
             return 0;
         }else {
             _initValue = *_target;

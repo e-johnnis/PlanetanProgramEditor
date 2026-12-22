@@ -24,8 +24,9 @@ namespace ppe {
         __renderFigures(img);
 
         __renderSun(img, rot, emb, ph, hw, hh);
-        __renderPlanetLabels(img);
         __renderSky(img, az);
+
+        __renderLabels(img);
 
         az.release();
         eq.release();
@@ -42,6 +43,20 @@ namespace ppe {
         #pragma omp parallel for
         for(int i = 0; i < _imagePixels; i++) {
             for(int j = 0; j < 3; j++) pbase[i][j] = pbase[i][j] * (1.0 - ptop[i][3]) + ptop[i][j] * ptop[i][3];
+        }
+    }
+
+    // base: BGR float
+    // top: BGR float
+    void Graphics::__overlay(cv::Mat& base, const cv::Mat& top, float alpha) const {
+        cv::Vec3f* pbase = reinterpret_cast<cv::Vec3f*>(base.data);
+        const cv::Vec3f* ptop = reinterpret_cast<const cv::Vec3f*>(top.data);
+
+        #pragma omp parallel for
+        for(int i = 0; i < _imagePixels; i++) {
+            if(ptop[i][0] > 0 || ptop[i][1] > 0 || ptop[i][2] > 0) {
+                for(int j = 0; j < 3; j++) pbase[i][j] = pbase[i][j] * (1.0 - alpha) + ptop[i][j] * alpha;
+            }
         }
     }
 
@@ -182,15 +197,34 @@ namespace ppe {
     }
 
     // img BGR float
-    void Graphics::__renderPlanetLabels(cv::Mat& img) const {
-        if(_status.lvPlanetLabels > 0) {
+    void Graphics::__renderLabels(cv::Mat& img) const {
+
+        float lv = _status.lvPlanetLabels * _status.lvPlanets;
+        if(lv > 0.0) {
+            cv::Mat layer = cv::Mat::zeros(img.size(), CV_32FC3);
             for(int i = 0; i < _planets.size(); i++) {
                 cv::putText(
-                    img, _planets[i].name,
-                    cv::Point(_planets[i].x + PPE_LABEL_OFFSET, _planets[i].y - PPE_LABEL_OFFSET), cv::FONT_HERSHEY_SIMPLEX, 0.5,
-                    cv::Scalar(_planets[i].color[0], _planets[i].color[1], _planets[i].color[2], _status.lvPlanetLabels * _status.lvPlanets)
+                    layer, _planets[i].name,
+                    cv::Point(_planets[i].x + PPE_LABEL_OFFSET, _planets[i].y - PPE_LABEL_OFFSET), cv::FONT_HERSHEY_DUPLEX, PPE_LABEL_SIZE,
+                    cv::Scalar(_planets[i].color[0], _planets[i].color[1], _planets[i].color[2])
                 );
             }
+            __overlay(img, layer, lv);
+            layer.release();
+        }
+
+        if(_status.lvTimeLabel > 0.0) {
+            cv::Mat layer = cv::Mat::zeros(img.size(), CV_32FC3);
+            char dtstr[32];
+            dateTimeToString(_status.simTime, _status.timezone, dtstr);
+
+            cv::putText(
+                layer, dtstr,
+                cv::Point(PPE_LABEL_OFFSET, 3 * PPE_LABEL_OFFSET), cv::FONT_HERSHEY_DUPLEX, PPE_LABEL_SIZE,
+                cv::Scalar(1, 1, 1)
+            );
+            __overlay(img, layer, _status.lvTimeLabel);
+            layer.release();
         }
     }
 
@@ -210,7 +244,10 @@ namespace ppe {
         cv::circle(img, ctr, rs, cv::Scalar(0.5, 0.5, 1.0, _status.lvSun), -1);
 
         if(_status.lvPlanetLabels > 0) {
-            cv::putText(img, "Sun", ctr + cv::Point(PPE_LABEL_OFFSET, -PPE_LABEL_OFFSET), cv::FONT_HERSHEY_SIMPLEX, 0.5, cv::Scalar(0.5, 0.5, 1.0, _status.lvSun * _status.lvPlanetLabels));
+            cv::Mat layer = cv::Mat::zeros(img.size(), CV_32FC3);
+            cv::putText(layer, "Sun", ctr + cv::Point(PPE_LABEL_OFFSET, -PPE_LABEL_OFFSET), cv::FONT_HERSHEY_DUPLEX, PPE_LABEL_SIZE, cv::Scalar(0.5, 0.5, 1.0));
+            __overlay(img, layer, _status.lvSun * _status.lvPlanetLabels);
+            layer.release();
         }
     }
 

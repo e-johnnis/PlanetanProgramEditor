@@ -96,7 +96,7 @@ Change simulation date
 
 - <code>changetype _type_</code> (optional)
 
-change value
+    change value
 
 values configurable:
 
@@ -137,6 +137,10 @@ values configurable:
 - `planetLabels`
 
     intensity of planet name labels (0-1)
+
+- `timeLabel`
+
+    intensity of time label (0-1)
 
 - `ground`
 
