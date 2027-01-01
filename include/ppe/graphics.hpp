@@ -38,6 +38,7 @@ namespace ppe {
         float lvStars = 0;
         float lvPlanets = 0;
         float lvSun = 0;
+        float lvMoon = 0;
         float lvPlanetLabels = 0;
         float lvGround = 1;
         cv::Vec3f lvGrow = { 0, 0, 0 };
@@ -76,6 +77,7 @@ namespace ppe {
         void __renderStars(cv::Mat&) const;
         void __renderPlanets(cv::Mat&) const;
         void __renderSun(cv::Mat&, const cv::Matx33f&, const cv::Vec3f&, float, float, float) const;
+        void __renderMoon(cv::Mat&, const cv::Matx33f&, float, float, float) const;
         void __renderLabels(cv::Mat&) const;
         void __renderConstLines(cv::Mat&) const;
         void __renderGrids(cv::Mat&, const cv::Mat&, const cv::Mat&, const cv::Mat&) const;

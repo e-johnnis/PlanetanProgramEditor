@@ -24,9 +24,9 @@ namespace ppe {
         __renderFigures(img);
 
         __renderSun(img, rot, emb, ph, hw, hh);
-        __renderSky(img, az);
-
+        __renderMoon(img, rot, ph, hw, hh);
         __renderLabels(img);
+        __renderSky(img, az);
 
         az.release();
         eq.release();
@@ -247,6 +247,46 @@ namespace ppe {
             cv::Mat layer = cv::Mat::zeros(img.size(), CV_32FC3);
             cv::putText(layer, "Sun", ctr + cv::Point(PPE_LABEL_OFFSET, -PPE_LABEL_OFFSET), cv::FONT_HERSHEY_DUPLEX, PPE_LABEL_SIZE, cv::Scalar(0.5, 0.5, 1.0));
             __overlay(img, layer, _status.lvSun * _status.lvPlanetLabels);
+            layer.release();
+        }
+    }
+
+    // img: BGR float
+    void Graphics::__renderMoon(cv::Mat& img, const cv::Matx33f& ecl2xy, float ph, float hw, float hh) const {
+        if(_status.lvMoon <= 0) return;
+
+        int rs = (int)(std::tan(0.00436332313) * ph);
+
+        double t = _status.simTime / 36525.0;
+        // mean longitude
+        double ml = radians(218.3164477 + t * (481267.88123421 + t * (-0.0015786 + t * ( 1.0 / 538841.0 - t / 65194000.0))));
+        // mean elongation
+        double d = radians(297.8501921 + t * (445267.1114034 + t * (-0.0018819 + t * (1.0 / 545868.0 - t / 113065000.0))));
+        // mean anomaly
+        double m = radians(134.9633964 + t * (477198.8675055 + t * (0.0087414 + t * (1.0 / 69699.0 - t / 14712000.0))));
+        // argument of latitude
+        double f = radians(93.2720950 + t * (483202.0175233 + t * (-0.0036539 + t * (-1.0/3526000.0 + t / 863310000.0))));
+
+        // ecliptic longitude(lam) and latitude(bet)
+        double lam = ml + radians(6.289 * std::sin(m) + 1.274 * std::sin(2*d - m) + 0.0658 * std::sin(2*d) + 0.214 * std::sin(2*m) - 0.186 * std::sin(m) - 0.114 * std::sin(2*f));
+        double bet = radians(5.128 * std::sin(f) + 0.280 * std::sin(m + f) + 0.277 * std::sin(m - f) + 0.173 * std::sin(2*d -f));
+
+        cv::Vec3f vm = { (float)(std::cos(lam) * std::cos(bet)), (float)(std::sin(lam) * std::cos(bet)), (float)std::sin(bet) };
+        cv::Vec3f vxy = ecl2xy * vm;
+        float dist = std::sqrt(vxy.dot(vxy));
+
+        float phi = std::atan2(vxy[1], vxy[0]), theta = std::acos(vxy[2] / dist);
+        float tt = std::tan(theta * 0.5);
+
+        cv::Scalar cm(0xFF/255.0, 0xF5/255.0, 0xF9/255.0, _status.lvMoon);
+        cv::Point ctr((int)(ph * std::cos(phi) * tt + hw), (int)(ph * std::sin(phi) * tt + hh));
+
+        cv::circle(img, ctr, rs, cm, -1);
+
+        if(_status.lvPlanetLabels > 0) {
+            cv::Mat layer = cv::Mat::zeros(img.size(), CV_32FC3);
+            cv::putText(layer, "Moon", ctr + cv::Point(PPE_LABEL_OFFSET, -PPE_LABEL_OFFSET), cv::FONT_HERSHEY_DUPLEX, PPE_LABEL_SIZE, cm);
+            __overlay(img, layer, _status.lvMoon * _status.lvPlanetLabels);
             layer.release();
         }
     }
