@@ -14,4 +14,16 @@ git clone https://github.com/e-johnnis/PlanetanProgramEditor
 cd PlanetanProgramEditor
 make
 sudo make install
+
+# help will be shown if installed successfully
+ppe -h
+```
+
+### Usage
+
+For details about PPE file format, see [command reference](./PPC_REF.md) and [example](./example.ppc)
+
+``` bash
+# create a WebM video with default name
+ppe example.ppc
 ```

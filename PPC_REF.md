@@ -44,11 +44,11 @@
 
 <code>_start_ _end_ &lt;event&gt; &lt;args...&gt;</code>
 
-- <code>int _start_</code>
+- <code>time _start_</code>
 
     video time this event starts
 
-- <code>int _end_</code>
+- <code>time _end_</code>
 
     video time this events ends
 
@@ -132,7 +132,11 @@ values configurable:
 
 - `sun`
 
-    intensity of the sun (0-1)
+    opacity of the sun (0-1)
+
+- `moon`
+
+    opacity of the moon (0-1)
 
 - `planetLabels`
 
